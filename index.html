@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Prompt Hub - আমাদের প্রম্পট লাইব্রেরি</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Hind Siliguri', sans-serif; }
+  :root {
+    --primary: #6366f1; --secondary: #ec4899; --accent: #06b6d4;
+    --bg: #0f172a; --bg-card: #1e293b; --bg-hover: #334155; --text: #f1f5f9;
+    --text-muted: #94a3b8; --border: #334155; --success: #10b981; --danger: #ef4444;
+    --warning: #f59e0b; --copied: #f59e0b; --copied-bg: rgba(245,158,11,0.12);
+    --gradient: linear-gradient(135deg, #6366f1 0%, #ec4899 50%, #06b6d4 100%);
+    --sidebar-width: 280px;
+  }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { flex-shrink: 0; z-index: 1000; background: rgba(15,23,42,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .header-inner { max-width: 100%; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: nowrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .logo-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+  .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .logo-text { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
+  .sidebar-toggle { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); width: 40px; height: 40px; border-radius: 11px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sidebar-toggle:hover { background: var(--bg-hover); border-color: var(--primary); }
+  .sidebar-toggle.active { background: var(--gradient); border-color: transparent; color: white; }
+  .search-box { flex: 1; max-width: 480px; min-width: 150px; position: relative; }
+  .search-box input { width: 100%; padding: 10px 18px 10px 42px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px; color: var(--text); font-size: 14px; outline: none; }
+  .search-box input:focus { border-color: var(--primary); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+  .header-actions { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
+  .sync-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); padding: 6px 11px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+  .sync-status.syncing .sync-dot { background: var(--warning); animation: blink 1s infinite; }
+  .sync-status.error .sync-dot { background: var(--danger); }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .btn { padding: 9px 16px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+  .btn-primary { background: var(--gradient); color: white; }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-ghost { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg-hover); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-warning { background: var(--warning); color: white; }
+  .middle-section { flex: 1; display: flex; overflow: hidden; position: relative; }
+  .sidebar { width: var(--sidebar-width); flex-shrink: 0; background: rgba(30,41,59,0.5); border-right: 1px solid var(--border); overflow-y: auto; padding: 16px 0; display: flex; flex-direction: column; }
+  .sidebar.hidden { display: none; }
+  .sidebar-header { padding: 0 20px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; }
+  .cat-group { margin-bottom: 2px; }
+  .cat-main { display: flex; align-items: center; justify-content: space-between; padding: 9px 18px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); border-left: 3px solid transparent; }
+  .cat-main:hover { background: var(--bg-hover); border-left-color: var(--primary); }
+  .cat-main.active { background: rgba(99,102,241,0.12); border-left-color: var(--primary); color: var(--primary); }
+  .cat-main-info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .cat-main-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-main-count { font-size: 11px; padding: 2px 8px; border-radius: 100px; background: var(--bg-hover); color: var(--text-muted); }
+  .cat-main-arrow { font-size: 10px; transition: transform 0.2s; }
+  .cat-group.expanded > .cat-main .cat-main-arrow { transform: rotate(90deg); }
+  .subcat-list { display: none; background: rgba(15,23,42,0.4); }
+  .cat-group.expanded > .subcat-list { display: block; }
+  .lock-mini { font-size: 11px; cursor: pointer; padding: 2px; opacity: 0.7; }
+  .unlock-footer-btn { margin: 14px 16px; padding: 10px; background: rgba(245,158,11,0.1); border: 1px dashed var(--warning); color: var(--warning); border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
+  .content-area { flex: 1; overflow-y: auto; padding: 20px 24px 30px; }
+  .breadcrumb { display: flex; align-items: center; gap: 7px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
+  .breadcrumb-item { padding: 4px 11px; border-radius: 100px; background: var(--bg-card); border: 1px solid var(--border); cursor: pointer; font-size: 12px; }
+  .breadcrumb-item.current { background: var(--gradient); color: white; border-color: transparent; }
+  .section-title { display: flex; justify-content: space-between; margin-bottom: 18px; align-items: center; }
+  .section-title h2 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .title-badge { font-size: 12px; padding: 3px 11px; border-radius: 100px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); }
+  .prompts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .prompt-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; }
+  .prompt-card:hover { border-color: var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .prompt-card.copied-active { border-color: var(--copied) !important; background: linear-gradient(180deg, var(--copied-bg) 0%, var(--bg-card) 60%); }
+  .card-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .card-cat { font-size: 10px; padding: 4px 10px; border-radius: 100px; background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+  .card-actions { display: flex; gap: 5px; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
+  .icon-btn.delete:hover { background: var(--danger); color: white; border-color: var(--danger); }
+  .prompt-title { font-size: 16px; font-weight: 700; margin-bottom: 9px; }
+  .prompt-content { color: var(--text-muted); font-size: 13px; line-height: 1.6; flex: 1; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .prompt-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 14px; }
+  .prompt-date { font-size: 11px; color: var(--text-muted); }
+  .copy-btn { padding: 7px 14px; background: var(--bg-hover); border: 1px solid var(--border); border-radius: 9px; font-size: 12px; cursor: pointer; color: var(--text); }
+  .copy-btn:hover { background: var(--gradient); color: white; border-color: transparent; }
+  .copy-btn.copied { background: var(--copied); color: white; }
+  .pagination { display: flex; justify-content: center; gap: 6px; padding: 20px 0; }
+  .page-btn { min-width: 40px; height: 40px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; cursor: pointer; }
+  .page-btn.active { background: var(--gradient); border-color: transparent; }
+  .empty { grid-column: 1/-1; text-align: center; padding: 70px 20px; color: var(--text-muted); }
+  .empty-icon { font-size: 56px; margin-bottom: 14px; opacity: 0.5; }
+  footer { flex-shrink: 0; background: var(--bg-card); border-top: 1px solid var(--border); padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted); }
+  .admin-bar { display: none; justify-content: center; align-items: center; gap: 8px; padding: 7px 16px; background: rgba(99,102,241,0.15); border-bottom: 1px solid rgba(99,102,241,0.4); flex-wrap: wrap; }
+  .admin-bar.visible { display: flex; }
+  .admin-bar .btn { padding: 6px 11px; font-size: 12px; }
+  .token-status { font-size: 11px; padding: 4px 10px; border-radius: 100px; background: rgba(16,185,129,0.15); color: var(--success); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 22px; display: flex; flex-direction: column; gap: 15px; }
+  .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; font-weight: 600; }
+  .form-group input, .form-group select, .form-group textarea { padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 13px; outline: none; }
+  .form-group textarea { min-height: 120px; resize: vertical; }
+  .close-btn { background: transparent; border: none; color: var(--text); font-size: 18px; cursor: pointer; }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 12px 20px; border-radius: 11px; font-size: 13px; font-weight: 600; transition: 0.3s; z-index: 3000; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--success); }
+  .toast.error { border-color: var(--danger); }
+  .loading-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: none; align-items: center; justify-content: center; z-index: 4000; flex-direction: column; gap: 18px; }
+  .loading-overlay.active { display: flex; }
+  .spinner { width: 48px; height: 48px; border: 4px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .info-box { padding: 12px; background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); border-radius: 10px; font-size: 12px; line-height: 1.6; }
+  @media (max-width: 768px) {
+    .header-inner { flex-wrap: wrap; padding: 10px; }
+    .search-box { order: 4; flex-basis: 100%; margin-top: 4px; max-width: 100%; }
+    .header-actions .btn span { display: none; }
+    .prompts-grid { grid-template-columns: 1fr; }
+    .content-area { padding: 14px; }
+    .sidebar { position: absolute; height: 100%; z-index: 100; background: var(--bg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="document.getElementById('sidebar').classList.toggle('hidden')">☰</button>
+    <div class="logo" onclick="resetAll()">
+      <div class="logo-icon">
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi5IBcP6tpFRm9agxICOfERB68CCrI_Wav-QDM0z4A6X-YS59BayfMtlm-ISCGJCZ09DgL6GS3PE1h3a6Eo1sy9sprsJoz7b_neBSR4MiiZBVMdSwvFBZVeqRpk5DHTQ21bPgYWT55voDm7GaxLXDBmO0gZya6XZNYGNaGS0rdAwdpc1fCKDGLtDbIsNJzH/s1600/Screenshot_20251116-093859.jpg" alt="Logo" onerror="this.src=''">
+      </div>
+      <div class="logo-text">Our Prompt Hub</div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="প্রম্পট খুঁজুন..." oninput="renderPrompts()">
+    </div>
+    <div class="header-actions">
+      <div class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncText">সিঙ্কড</span></div>
+      <button class="btn btn-ghost" onclick="manualRefresh()">🔄 <span>রিফ্রেশ</span></button>
+      <button class="btn btn-ghost" id="adminBtn" onclick="toggleAdmin()">🔐 <span>অ্যাডমিন</span></button>
+      <button class="btn btn-primary" id="addBtn" onclick="openModal()">➕ <span>নতুন</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="admin-bar" id="adminBar">
+  <div class="token-status" id="tokenStatusEl"></div>
+  <button class="btn btn-ghost" onclick="openCategoryManage()">🗂 ক্যাটাগরি</button>
+  <button class="btn btn-ghost" onclick="openTokenModal()">🔑 টোকেন</button>
+  <button class="btn btn-danger" onclick="logoutAdmin()">🚪 লগআউট</button>
+</div>
+
+<div class="middle-section">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><span>ক্যাটাগরি</span><span id="totalCount">0</span></div>
+    <div id="sidebarContent" style="flex:1;"></div>
+    <div id="sidebarFooter"></div>
+  </aside>
+  <div class="content-area" id="contentArea">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="section-title">
+      <h2 id="sectionTitle"><span>সব প্রম্পট</span><span class="title-badge" id="sectionCount">0</span></h2>
+    </div>
+    <div class="prompts-grid" id="promptsGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<footer>© ২০২৬ <strong>Our Prompt Hub</strong> — সর্বস্বত্ব সংরক্ষিত</footer>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="modalTitle">নতুন প্রম্পট</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>শিরোনাম *</label><input type="text" id="promptTitle"></div>
+      <div class="form-group"><label>ক্যাটাগরি *</label><select id="promptCategory" onchange="updateSubcategoryOptions()"></select></div>
+      <div class="form-group"><label>সাব-ক্যাটাগরি *</label><select id="promptSubcategory"></select></div>
+      <div class="form-group"><label>প্রম্পট টেক্সট *</label><textarea id="promptContent"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>
+      <button class="btn btn-primary" onclick="savePrompt()">💾 সেভ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header"><h2>🔐 অ্যাডমিন লগইন</h2><button class="close-btn" onclick="closeLogin()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="adminPassword" onkeypress="if(event.key==='Enter')loginAdmin()"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeLogin()">বাতিল</button>
+      <button class="btn btn-primary" onclick="loginAdmin()">লগইন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Token Modal -->
+<div class="modal-overlay" id="tokenModal">
+  <div class="modal">
+    <div class="modal-header"><h2>🔑 GitHub টোকেন</h2><button class="close-btn" onclick="closeTokenModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="info-box">
+        ডেটা সেভ করতে <b>GitHub Personal Access Token</b> (স্কোপ: <code>repo</code>) দিন। এটি শুধু আপনার ব্রাউজারে সেভ থাকবে এবং অন্য ডিভাইসে আলাদা করতে হবে।
+      </div>
+      <div class="form-group">
+        <label>টোকেন *</label>
+        <input type="password" id="githubTokenInput" placeholder="ghp_..." style="font-family:monospace;" onkeypress="if(event.key==='Enter')submitToken()">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeTokenModal()">বাতিল</button>
+      <button class="btn btn-primary" onclick="submitToken()">✅ সেভ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Lock Modal -->
+<div class="modal-overlay" id="adminLockModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header"><h2>🔒 ক্যাটাগরি লক</h2><button class="close-btn" onclick="closeAdminLockModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>ক্যাটাগরি</label><input type="text" id="adminLockCatName" readonly></div>
+      <div class="form-group"><label>পাসওয়ার্ড দিন *</label><input type="password" id="adminLockPassword"></div>
+      <div class="form-group"><label>পাসওয়ার্ড নিশ্চিত করুন *</label><input type="password" id="adminLockPasswordConfirm"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAdminLockModal()">বাতিল</button>
+      <button class="btn btn-warning" onclick="confirmAdminLock()">🔒 লক করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Unlock Modal -->
+<div class="modal-overlay" id="userUnlockModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header"><h2>🔓 আনলক করুন</h2><button class="close-btn" onclick="closeUserUnlockModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="info-box">ক্যাটাগরি লক করা আছে। দেখতে চাইলে পাসওয়ার্ড দিন।</div>
+      <div class="form-group"><label>পাসওয়ার্ড দিন</label><input type="password" id="userUnlockPassword" onkeypress="if(event.key==='Enter')tryUserUnlock()"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeUserUnlockModal()">বাতিল</button>
+      <button class="btn btn-primary" onclick="tryUserUnlock()">আনলক</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Manage Modal -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal">
+    <div class="modal-header"><h2>🗂 ক্যাটাগরি ম্যানেজমেন্ট</h2><button class="close-btn" onclick="closeCategoryManage()">✕</button></div>
+    <div class="modal-body" id="catModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="addRootCategory()">➕ নতুন ক্যাটাগরি</button>
+      <button class="btn btn-ghost" onclick="closeCategoryManage()">বন্ধ</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================================
+// ===== CONFIG ========================================
+// =====================================================
+const GITHUB_USERNAME = 'shiponmia4362';
+const GITHUB_REPO     = 'Ai-Prompts';
+const GITHUB_BRANCH   = 'main';
+const GITHUB_FILE_PATH = 'prompts-v2.json';
+const ADMIN_PASSWORD = 'admin123';
+
+const GITHUB_TOKEN_KEY = 'ai_prompt_token_v13';
+const CACHE_KEY = 'ai_prompt_cache_v13';
+const ADMIN_SESSION_KEY = 'ai_prompt_admin_v13';
+const UNLOCK_SESSION_PREFIX = 'prompt_unlock_v13';
+
+const GITHUB_API = `https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}`;
+
+// =====================================================
+// ===== STATE =========================================
+// =====================================================
+let data = { categories: [], prompts: [], lockedCategories: {} };
+let activeCategoryId = null;
+let expandedCats = {};
+let editingId = null;
+let isAdmin = false;
+let fileSha = '';
+let currentlyCopiedId = null;
+let currentPage = 1;
+let isSaving = false;
+let pendingAdminLockCatId = null;
+let openFormAfterToken = false;
+let pollTimer = null;
+
+// =====================================================
+// ===== UTILS =========================================
+// =====================================================
+function generateId() { return 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function hashPassword(pwd) { let h = 0; for (let i = 0; i < pwd.length; i++) { h = ((h << 5) - h) + pwd.charCodeAt(i); h = h & h; } return 'h_' + Math.abs(h).toString(36); }
+function getActiveToken() { return localStorage.getItem(GITHUB_TOKEN_KEY) || ''; }
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+function base64ToUtf8(b64) {
+  const binary = atob(b64.replace(/\n/g, ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+// =====================================================
+// ===== TREE HELPERS ==================================
+// =====================================================
+function getChildren(parentId) { return data.categories.filter(c => c.parentId === parentId); }
+function getCategoryById(id) { return data.categories.find(c => c.id === id); }
+function getDescendantIds(id) {
+  const result = new Set([id]);
+  const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop();
+    data.categories.filter(c => c.parentId === cur).forEach(ch => {
+      if (!result.has(ch.id)) { result.add(ch.id); stack.push(ch.id); }
+    });
+  }
+  return Array.from(result);
+}
+function getCategoryPath(id) {
+  const path = [];
+  let cur = getCategoryById(id);
+  while (cur) { path.unshift(cur); cur = cur.parentId ? getCategoryById(cur.parentId) : null; }
+  return path;
+}
+function getCategoryPathString(id, sep = ' › ') { return getCategoryPath(id).map(c => c.name).join(sep); }
+
+// =====================================================
+// ===== LOCK CHECK ====================================
+// =====================================================
+function isCategoryLockedForSession(catId) {
+  if (!catId) return false;
+  let cur = catId;
+  while (cur) {
+    if (data.lockedCategories[cur] && !sessionStorage.getItem(UNLOCK_SESSION_PREFIX + cur)) return true;
+    const cat = getCategoryById(cur);
+    cur = cat ? cat.parentId : null;
+  }
+  return false;
+}
+function isPromptVisible(p) {
+  if (isAdmin) return true;
+  if (!p.categoryId) return true;
+  return !isCategoryLockedForSession(p.categoryId);
+}
+
+// =====================================================
+// ===== SYNC STATUS UI ================================
+// =====================================================
+function setSyncStatus(state, text) {
+  const el = document.getElementById('syncStatus');
+  document.getElementById('syncText').textContent = text;
+  el.className = 'sync-status ' + (state === 'ok' ? '' : state);
+}
+
+// =====================================================
+// ===== GITHUB API ====================================
+// =====================================================
+async function fetchLatestData(silent = true) {
+  const token = getActiveToken();
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(GITHUB_API, { headers });
+
+  if (res.status === 404) return { changed: false, ok: true, empty: true };
+  if (res.status === 401 || res.status === 403) throw new Error('AUTH_ERROR');
+  if (!res.ok) throw new Error('HTTP_' + res.status);
+
+  const json = await res.json();
+  if (json.sha === fileSha) return { changed: false, ok: true };
+
+  const parsed = JSON.parse(base64ToUtf8(json.content));
+  data.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
+  data.prompts = Array.isArray(parsed.prompts) ? parsed.prompts : [];
+  data.lockedCategories = parsed.lockedCategories || {};
+  fileSha = json.sha;
+
+  localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  return { changed: true, ok: true };
+}
+
+async function loadFromGitHub(silent = false) {
+  if (!silent) document.getElementById('loadingOverlay').classList.add('active');
+  setSyncStatus('syncing', 'লোড হচ্ছে...');
+  try {
+    const res = await fetchLatestData(silent);
+    if (res.empty) {
+      data = { categories: [], prompts: [], lockedCategories: {} };
+      fileSha = '';
+    }
+    setSyncStatus('ok', 'সিঙ্কড');
+    return { success: true, changed: res.changed };
+  } catch (err) {
+    setSyncStatus('error', 'অফলাইন');
+    try { const c = localStorage.getItem(CACHE_KEY); if (c) data = JSON.parse(c); } catch (e) {}
+    return { success: false };
+  } finally {
+    if (!silent) document.getElementById('loadingOverlay').classList.remove('active');
+  }
+}
+
+async function saveToGitHub(commitMessage = 'Update') {
+  const token = getActiveToken();
+  if (!token) { showToast('❌ টোকেন নেই!', false); openTokenModal(); throw new Error('NO_TOKEN'); }
+
+  isSaving = true;
+  document.getElementById('loadingOverlay').classList.add('active');
+  setSyncStatus('syncing', 'সেভ হচ্ছে...');
+
+  try {
+    let freshSha = '';
+    const shaRes = await fetch(GITHUB_API, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (shaRes.ok) freshSha = (await shaRes.json()).sha;
+
+    const payload = { categories: data.categories, prompts: data.prompts, lockedCategories: data.lockedCategories };
+    const body = { message: commitMessage, content: utf8ToBase64(JSON.stringify(payload, null, 2)), branch: GITHUB_BRANCH };
+    if (freshSha) body.sha = freshSha;
+
+    const res = await fetch(GITHUB_API, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' },
+      body: JSON.stringify(body)
+    });
+
+    if (res.status === 401) throw new Error('TOKEN_INVALID');
+    if (!res.ok) throw new Error('SAVE_FAILED');
+
+    const result = await res.json();
+    fileSha = result.content.sha;
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    setSyncStatus('ok', 'সিঙ্কড');
+  } catch (err) {
+    setSyncStatus('error', 'সেভ ব্যর্থ');
+    if (err.message === 'TOKEN_INVALID') {
+      localStorage.removeItem(GITHUB_TOKEN_KEY);
+      setTimeout(openTokenModal, 500);
+      throw new Error('টোকেন অবৈধ');
+    }
+    throw err;
+  } finally {
+    isSaving = false;
+    document.getElementById('loadingOverlay').classList.remove('active');
+  }
+}
+
+// =====================================================
+// ===== UI HELPERS ====================================
+// =====================================================
+let toastTimer;
+function showToast(msg, success = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (success ? 'success' : 'error');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Modal Closing via Overlay Click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+    }
+  });
+});
+
+// =====================================================
+// ===== TOKEN & ADMIN =================================
+// =====================================================
+function openTokenModal() {
+  document.getElementById('githubTokenInput').value = getActiveToken();
+  document.getElementById('tokenModal').classList.add('active');
+}
+function closeTokenModal() {
+  document.getElementById('tokenModal').classList.remove('active');
+  openFormAfterToken = false;
+}
+
+async function submitToken() {
+  const token = document.getElementById('githubTokenInput').value.trim();
+  if (!token) return showToast('টোকেন দিন!', false);
+  
+  document.getElementById('loadingOverlay').classList.add('active');
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error('টোকেন সঠিক নয় বা রিপো অ্যাক্সেস নেই');
+    
+    localStorage.setItem(GITHUB_TOKEN_KEY, token);
+    closeTokenModal();
+    showToast('✅ টোকেন সেভ হয়েছে!');
+    updateAdminUI();
+    await loadFromGitHub(true);
+    renderAll();
+    if (openFormAfterToken) setTimeout(openModal, 300);
+  } catch (err) {
+    showToast('❌ ' + err.message, false);
+  } finally {
+    document.getElementById('loadingOverlay').classList.remove('active');
+  }
+}
+
+function toggleAdmin() {
+  if (isAdmin) {
+    if (confirm('লগআউট করবেন?')) {
+      isAdmin = false;
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      updateAdminUI();
+      renderAll();
+    }
+  } else {
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('loginModal').classList.add('active');
+  }
+}
+
+function loginAdmin() {
+  if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+    isAdmin = true;
+    sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+    closeLogin();
+    updateAdminUI();
+    renderAll();
+    if (!getActiveToken()) setTimeout(openTokenModal, 400);
+  } else {
+    showToast('❌ ভুল পাসওয়ার্ড!', false);
+  }
+}
+
+function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
+function logoutAdmin() {
+  isAdmin = false;
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  updateAdminUI();
+  renderAll();
+}
+
+function updateAdminUI() {
+  document.getElementById('adminBar').className = isAdmin ? 'admin-bar visible' : 'admin-bar';
+  document.getElementById('adminBtn').innerHTML = isAdmin ? '👤 <span>অ্যাডমিন</span>' : '🔐 <span>অ্যাডমিন</span>';
+  document.getElementById('tokenStatusEl').textContent = getActiveToken() ? '🔑 টোকেন সক্রিয়' : '⚠️ টোকেন নেই';
+}
+
+// =====================================================
+// ===== RENDER ========================================
+// =====================================================
+function renderAll() {
+  renderSidebar();
+  renderPrompts();
+}
+
+function renderSidebar() {
+  const container = document.getElementById('sidebarContent');
+  const visiblePrompts = data.prompts.filter(isPromptVisible);
+  document.getElementById('totalCount').textContent = visiblePrompts.length;
+
+  let html = `<div class="cat-group"><div class="cat-main ${!activeCategoryId ? 'active' : ''}" onclick="selectCategory(null)"><div class="cat-main-info"><span>🏠</span><span class="cat-main-name">সব প্রম্পট</span></div><span class="cat-main-count">${visiblePrompts.length}</span></div></div>`;
+
+  function buildNode(cat, depth) {
+    if (!isAdmin && isCategoryLockedForSession(cat.id)) return '';
+    const children = getChildren(cat.id);
+    const isExpanded = expandedCats[cat.id];
+    const count = data.prompts.filter(p => getDescendantIds(cat.id).includes(p.categoryId) && isPromptVisible(p)).length;
+    
+    let nodeHtml = `
+      <div class="cat-group ${isExpanded ? 'expanded' : ''}">
+        <div class="cat-main ${activeCategoryId === cat.id ? 'active' : ''}" style="padding-left:${18 + depth * 14}px" onclick="toggleCategory('${cat.id}')">
+          <div class="cat-main-info">
+            ${children.length ? '<span class="cat-main-arrow">▶</span>' : '<span style="width:10px"></span>'}
+            <span class="cat-main-name">${data.lockedCategories[cat.id] ? '🔒 ' : ''}${escapeHtml(cat.name)}</span>
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span class="cat-main-count">${count}</span>
+            ${isAdmin ? `<span class="lock-mini" onclick="event.stopPropagation(); ${data.lockedCategories[cat.id] ? `permanentlyUnlock('${cat.id}')` : `openAdminLockModal('${cat.id}')`}">${data.lockedCategories[cat.id] ? '🔓' : '🔒'}</span>` : ''}
+          </div>
+        </div>
+        <div class="subcat-list">`;
+    children.forEach(ch => nodeHtml += buildNode(ch, depth + 1));
+    return nodeHtml + `</div></div>`;
+  }
+
+  getChildren(null).forEach(cat => html += buildNode(cat, 0));
+  container.innerHTML = html;
+
+  document.getElementById('sidebarFooter').innerHTML = (!isAdmin && Object.keys(data.lockedCategories).length) 
+    ? `<button class="unlock-footer-btn" onclick="document.getElementById('userUnlockModal').classList.add('active')">🔓 লক করা ক্যাটাগরি আনলক</button>` : '';
+}
+
+function renderPrompts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const activeIds = activeCategoryId ? getDescendantIds(activeCategoryId) : null;
+  
+  const filtered = data.prompts.filter(p => {
+    if (!isPromptVisible(p)) return false;
+    if (activeIds && !activeIds.includes(p.categoryId)) return false;
+    if (q && !(p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => b.date - a.date);
+
+  const grid = document.getElementById('promptsGrid');
+  const total = filtered.length;
+  document.getElementById('sectionCount').textContent = total;
+  document.getElementById('sectionTitle').querySelector('span').textContent = activeCategoryId ? getCategoryPathString(activeCategoryId) : 'সব প্রম্পট';
+
+  if (!total) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">📝</div><h3>কোনো প্রম্পট নেই</h3></div>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  const items = filtered.slice((currentPage - 1) * 10, currentPage * 10);
+  grid.innerHTML = items.map(p => `
+    <div class="prompt-card ${currentlyCopiedId === p.id ? 'copied-active' : ''}">
+      <div class="card-header">
+        <span class="card-cat">${escapeHtml(getCategoryPathString(p.categoryId))}</span>
+        ${isAdmin ? `<div class="card-actions">
+          <button class="icon-btn" onclick="editPrompt('${p.id}')">✏️</button>
+          <button class="icon-btn delete" onclick="deletePrompt('${p.id}')">🗑</button>
+        </div>` : ''}
+      </div>
+      <div class="prompt-title">${escapeHtml(p.title)}</div>
+      <div class="prompt-content">${escapeHtml(p.content)}</div>
+      <div class="prompt-footer">
+        <span class="prompt-date">${new Date(p.date).toLocaleDateString('bn-BD')}</span>
+        <button class="copy-btn ${currentlyCopiedId === p.id ? 'copied' : ''}" onclick="copyPrompt('${p.id}')">📋 কপি</button>
+      </div>
+    </div>
+  `).join('');
+
+  let pagHtml = '';
+  const pages = Math.ceil(total / 10);
+  for (let i = 1; i <= pages; i++) {
+    pagHtml += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="currentPage=${i};renderPrompts()">${i}</button>`;
+  }
+  document.getElementById('pagination').innerHTML = pagHtml;
+}
+
+// =====================================================
+// ===== NAVIGATION & COPY ============================
+// =====================================================
+function toggleCategory(id) {
+  if (!isAdmin && isCategoryLockedForSession(id)) return document.getElementById('userUnlockModal').classList.add('active');
+  expandedCats[id] = !expandedCats[id];
+  activeCategoryId = id;
+  currentPage = 1;
+  renderAll();
+}
+
+function selectCategory(id) {
+  activeCategoryId = id;
+  currentPage = 1;
+  renderAll();
+}
+
+function resetAll() {
+  activeCategoryId = null;
+  document.getElementById('searchInput').value = '';
+  currentPage = 1;
+  renderAll();
+}
+
+function copyPrompt(id) {
+  const p = data.prompts.find(x => x.id === id);
+  navigator.clipboard.writeText(p.content).then(() => {
+    currentlyCopiedId = id;
+    renderPrompts();
+    showToast('✅ কপি হয়েছে!');
+    setTimeout(() => { currentlyCopiedId = null; renderPrompts(); }, 2000);
+  });
+}
+
+// =====================================================
+// ===== ADD / EDIT / DELETE ==========================
+// =====================================================
+function populateCategorySelect() {
+  const sel = document.getElementById('promptCategory');
+  let html = '';
+  function walk(pid, d) {
+    getChildren(pid).forEach(c => {
+      if (!isAdmin && isCategoryLockedForSession(c.id)) return;
+      html += `<option value="${c.id}">${'　'.repeat(d)}${d ? '└ ' : ''}${escapeHtml(c.name)}</option>`;
+      walk(c.id, d + 1);
+    });
+  }
+  walk(null, 0);
+  sel.innerHTML = html;
+  updateSubcategoryOptions();
+}
+
+function updateSubcategoryOptions() {
+  const catId = document.getElementById('promptCategory').value;
+  const children = getChildren(catId);
+  const sel = document.getElementById('promptSubcategory');
+  let html = `<option value="${catId}">✅ সরাসরি এই ক্যাটাগরিতে</option>`;
+  children.forEach(c => {
+    if (!isAdmin && isCategoryLockedForSession(c.id)) return;
+    html += `<option value="${c.id}">└ ${escapeHtml(c.name)}</option>`;
+  });
+  sel.innerHTML = html;
+}
+
+function openModal() {
+  if (!data.categories.length) return showToast('❌ আগে ক্যাটাগরি তৈরি করুন!', false);
+  if (!getActiveToken()) { openFormAfterToken = true; return openTokenModal(); }
+  
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'নতুন প্রম্পট';
+  document.getElementById('promptTitle').value = '';
+  document.getElementById('promptContent').value = '';
+  populateCategorySelect();
+  document.getElementById('modal').classList.add('active');
+}
+
+function editPrompt(id) {
+  if (!isAdmin) return;
+  if (!getActiveToken()) { openTokenModal(); return; }
+  const p = data.prompts.find(x => x.id === id);
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'এডিট করুন';
+  document.getElementById('promptTitle').value = p.title;
+  document.getElementById('promptContent').value = p.content;
+  populateCategorySelect();
+  document.getElementById('promptCategory').value = p.categoryId;
+  updateSubcategoryOptions();
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+
+async function savePrompt() {
+  if (editingId && !isAdmin) return showToast('❌ শুধু অ্যাডমিন এডিট করতে পারবে', false);
+  const title = document.getElementById('promptTitle').value.trim();
+  const content = document.getElementById('promptContent').value.trim();
+  const catId = document.getElementById('promptSubcategory').value || document.getElementById('promptCategory').value;
+  if (!title || !content || !catId) return showToast('সব ঘর পূরণ করুন', false);
+
+  if (editingId) {
+    const p = data.prompts.find(x => x.id === editingId);
+    Object.assign(p, { title, content, categoryId: catId, date: Date.now() });
+  } else {
+    data.prompts.push({ id: generateId(), title, content, categoryId: catId, date: Date.now() });
+  }
+  renderAll(); closeModal();
+  
+  try { await saveToGitHub('Save prompt'); showToast('✅ সেভ হয়েছে!'); }
+  catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); loadFromGitHub(true).then(renderAll); }
+}
+
+async function deletePrompt(id) {
+  if (!isAdmin) return;
+  if (!confirm('ডিলিট করবেন?')) return;
+  data.prompts = data.prompts.filter(x => x.id !== id);
+  renderAll();
+  try { await saveToGitHub('Delete prompt'); showToast('🗑 ডিলিট হয়েছে!'); }
+  catch (e) { showToast('❌ সেভ ব্যর্থ!', false); loadFromGitHub(true).then(renderAll); }
+}
+
+// =====================================================
+// ===== CATEGORY & LOCK ==============================
+// =====================================================
+function openCategoryManage() {
+  if (!isAdmin) return;
+  renderCatManage();
+  document.getElementById('catModal').classList.add('active');
+}
+
+function closeCategoryManage() { document.getElementById('catModal').classList.remove('active'); }
+
+function renderCatManage() {
+  const body = document.getElementById('catModalBody');
+  function build(pid, d) {
+    return getChildren(pid).map(c => `
+      <div style="margin-left:${d*15}px; margin-bottom:5px; background:var(--bg); padding:10px; border-radius:8px; display:flex; justify-content:space-between; border:1px solid ${data.lockedCategories[c.id]?'var(--warning)':'var(--border)'}">
+        <span>${data.lockedCategories[c.id]?'🔒':'📁'} ${escapeHtml(c.name)}</span>
+        <div>
+          <button class="icon-btn" onclick="addChildCategory('${c.id}')">➕</button>
+          ${data.lockedCategories[c.id] ? `<button class="icon-btn" onclick="permanentlyUnlock('${c.id}')">🔓</button>` : `<button class="icon-btn" onclick="closeCategoryManage();openAdminLockModal('${c.id}')">🔒</button>`}
+          <button class="icon-btn delete" onclick="deleteCategory('${c.id}')">🗑</button>
+        </div>
+      </div>
+      ${build(c.id, d+1)}
+    `).join('');
+  }
+  body.innerHTML = build(null, 0) || '<div style="text-align:center; padding:20px;">ক্যাটাগরি নেই</div>';
+}
+
+async function addRootCategory() {
+  const name = prompt('ক্যাটাগরির নাম:');
+  if (!name) return;
+  data.categories.push({ id: generateId(), name, parentId: null });
+  renderCatManage(); renderAll();
+  try { await saveToGitHub('Add category'); } catch(e) { showToast('সেভ ব্যর্থ', false); }
+}
+
+async function addChildCategory(pid) {
+  const name = prompt('সাব-ক্যাটাগরির নাম:');
+  if (!name) return;
+  data.categories.push({ id: generateId(), name, parentId: pid });
+  expandedCats[pid] = true;
+  renderCatManage(); renderAll();
+  try { await saveToGitHub('Add subcategory'); } catch(e) { showToast('সেভ ব্যর্থ', false); }
+}
+
+async function deleteCategory(id) {
+  if (!confirm('ডিলিট করবেন? এর ভেতরের সব প্রম্পটও মুছে যাবে!')) return;
+  const ids = getDescendantIds(id);
+  data.categories = data.categories.filter(c => !ids.includes(c.id));
+  data.prompts = data.prompts.filter(p => !ids.includes(p.categoryId));
+  renderCatManage(); renderAll();
+  try { await saveToGitHub('Delete category'); } catch(e) { showToast('সেভ ব্যর্থ', false); }
+}
+
+function openAdminLockModal(id) {
+  pendingAdminLockCatId = id;
+  document.getElementById('adminLockCatName').value = getCategoryPathString(id);
+  document.getElementById('adminLockPassword').value = '';
+  document.getElementById('adminLockPasswordConfirm').value = '';
+  document.getElementById('adminLockModal').classList.add('active');
+}
+
+function closeAdminLockModal() { document.getElementById('adminLockModal').classList.remove('active'); }
+
+async function confirmAdminLock() {
+  const p1 = document.getElementById('adminLockPassword').value;
+  const p2 = document.getElementById('adminLockPasswordConfirm').value;
+  if (!p1 || p1 !== p2) return showToast('পাসওয়ার্ড মিলছে না বা খালি!', false);
+  
+  data.lockedCategories[pendingAdminLockCatId] = hashPassword(p1);
+  closeAdminLockModal(); renderAll();
+  try { await saveToGitHub('Lock category'); showToast('🔒 লক করা হয়েছে!'); } catch(e) { showToast('সেভ ব্যর্থ', false); }
+}
+
+async function permanentlyUnlock(id) {
+  delete data.lockedCategories[id];
+  renderAll(); renderCatManage();
+  try { await saveToGitHub('Unlock category'); showToast('🔓 আনলক হয়েছে!'); } catch(e) { showToast('সেভ ব্যর্থ', false); }
+}
+
+function closeUserUnlockModal() { document.getElementById('userUnlockModal').classList.remove('active'); }
+
+function tryUserUnlock() {
+  const pwd = hashPassword(document.getElementById('userUnlockPassword').value);
+  let unlocked = false;
+  Object.keys(data.lockedCategories).forEach(k => {
+    if (data.lockedCategories[k] === pwd) {
+      sessionStorage.setItem(UNLOCK_SESSION_PREFIX + k, 'true');
+      unlocked = true;
+    }
+  });
+  if (unlocked) {
+    closeUserUnlockModal();
+    renderAll(); showToast('🔓 আনলক হয়েছে!');
+  } else {
+    showToast('❌ ভুল পাসওয়ার্ড!', false);
+  }
+}
+
+// =====================================================
+// ===== POLLING & INIT ===============================
+// =====================================================
+async function pollUpdates() {
+  if (isSaving || document.hidden) return;
+  try {
+    const before = JSON.stringify(data);
+    const res = await fetchLatestData(true);
+    if (res.changed && JSON.stringify(data) !== before) {
+      renderAll(); 
+      showToast('🔄 অন্য ডিভাইস থেকে আপডেট এসেছে!');
+    }
+  } catch(e) {}
+}
+
+async function manualRefresh() {
+  await loadFromGitHub(true);
+  renderAll();
+  showToast('🔄 রিফ্রেশ হয়েছে');
+}
+
+// INIT
+(async () => {
+  isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+  try { const c = localStorage.getItem(CACHE_KEY); if (c) data = JSON.parse(c); } catch (e) {}
+  
+  await loadFromGitHub();
+  updateAdminUI();
+  renderAll();
+  
+  // Instant Sync: 3 seconds
+  setInterval(pollUpdates, 3000);
+  window.addEventListener('focus', pollUpdates);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUpdates(); });
+
+  // Show token popup for EVERYONE (Admin and User) if no token exists
+  if (!getActiveToken()) {
+    setTimeout(openTokenModal, 500);
+  }
+})();
+</script>
+</body>
+</html>
